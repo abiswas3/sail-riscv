@@ -142,16 +142,22 @@ From the parent directory (or from `sail-riscv/`):
 ```bash
 cd sail-riscv
 
-SAIL_DIR=../sail/_local_install/share/sail \
+SAIL_DIR=$(realpath ../sail/_local_install/share/sail) \
 cmake -S . -B build \
   -DCMAKE_BUILD_TYPE=RelWithDebInfo \
-  -DSAIL_BIN=../sail/_local_install/bin/sail
+  -DSAIL_BIN=$(realpath ../sail/_local_install/bin/sail)
 ```
 
 Key variables:
 - `SAIL_DIR` -- points to the installed Sail share directory. This is where the
   compiler finds its standard library, include files, and plugins.
 - `SAIL_BIN` -- path to the locally-installed sail binary.
+
+**Important:** Both paths must be **absolute**. The cmake build runs `sail --dir`
+to find the Sail library directory, and the sail binary echoes back whatever
+`SAIL_DIR` was set to. If that's a relative path like `../sail/...`, CMake
+resolves it relative to the build directory (`build/`), not the source directory,
+and the C source files won't be found.
 
 ## Step 4: Generate Lean Code
 
